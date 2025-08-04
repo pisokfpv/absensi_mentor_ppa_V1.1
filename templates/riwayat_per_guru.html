@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Riwayat Absensi - {{ guru['username'] }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .foto-profil {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+    }
+    .foto-absen {
+      width: 80px;
+      height: auto;
+      border-radius: 8px;
+    }
+    th, td {
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light">
+
+<div class="container py-4">
+  <!-- Header -->
+  <div class="d-flex align-items-center mb-4">
+    <img src="{{ url_for('static', filename=guru['foto_profil'] or 'default.png') }}" class="foto-profil me-3">
+    <div>
+      <h3 class="mb-0">Riwayat Absensi</h3>
+      <small class="text-muted">Nama: {{ guru['username'] }} | ID: {{ guru['id'] }}</small>
+    </div>
+  </div>
+
+  <!-- Tombol Download -->
+  <div class="mb-3">
+    <a href="{{ url_for('absensi.export_excel_guru', user_id=guru['id']) }}" class="btn btn-success">
+      Download Excel
+    </a>
+  </div>
+
+  <!-- Tabel Riwayat Absensi -->
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped bg-white">
+      <thead class="table-light">
+        <tr>
+          <th>Tanggal</th>
+          <th>Status</th>
+          <th>Foto Masuk</th>
+          <th>Foto Pulang</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in riwayat %}
+        <tr>
+          <td>{{ row['tanggal'] }}</td>
+          <td>{{ row['status'] }}</td>
+          <td>
+            {% if row['foto_masuk'] %}
+              <img src="{{ url_for('static', filename='uploads/' + row['foto_masuk']) }}" class="foto-absen">
+            {% else %}
+              <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if row['foto_pulang'] %}
+              <img src="{{ url_for('static', filename='uploads/' + row['foto_pulang']) }}" class="foto-absen">
+            {% else %}
+              <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>

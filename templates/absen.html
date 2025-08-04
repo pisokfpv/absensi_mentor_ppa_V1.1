@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Form Absensi Mentor</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <style>
+    .logout {
+      float: right;
+    }
+    .form-section {
+      margin-top: 20px;
+    }
+    .img-preview {
+      max-width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border: 1px solid #ccc;
+      padding: 4px;
+      border-radius: 5px;
+    }
+    .image-upload {
+      text-align: center;
+    }
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .profile-box img {
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+<div class="container mt-4">
+
+  <div class="logout mb-3">
+    <form action="{{ url_for('absensi.logout') }}" method="post">
+      <input type="submit" class="btn btn-danger" value="Logout">
+    </form>
+  </div>
+
+  <h2>Absensi Mentor</h2>
+
+  <!-- Profil Pengguna -->
+  <div class="d-flex align-items-center mb-4">
+  <img src="{{ url_for('static', filename=session.get('foto_profil', 'default.png')) }}" 
+       alt="Foto Profil" class="rounded-circle me-3" width="80" height="90">
+  <div>
+    <h5 class="mb-1">{{ session.get('username', 'User') }}</h5>
+    {% if user_data %}
+      <p class="mb-0">Kelas: {{ user_data['kelas'] }}</p>
+    {% endif %}
+    <a href="{{ url_for('absensi.profil') }}" class="btn btn-sm btn-outline-secondary mt-2">Edit Profil</a>
+  </div>
+</div>
+
+  {% if error %}
+    <div class="alert alert-danger">{{ error }}</div>
+  {% endif %}
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-success">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form method="post" enctype="multipart/form-data">
+    <div class="mb-3">
+      <label for="status" class="form-label">Status Kehadiran</label>
+      <select name="status" id="status" class="form-select" required>
+        <option value="Hadir" {% if absensi and absensi['status'] == 'Hadir' %}selected{% endif %}>Hadir</option>
+        <option value="Izin" {% if absensi and absensi['status'] == 'Izin' %}selected{% endif %}>Izin</option>
+        <option value="Sakit" {% if absensi and absensi['status'] == 'Sakit' %}selected{% endif %}>Sakit</option>
+        <option value="Alpha" {% if absensi and absensi['status'] == 'Alpha' %}selected{% endif %}>Alpha</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6 image-upload">
+        <label for="foto_masuk" class="form-label">Upload Foto Masuk</label>
+        <input type="file" class="form-control" id="foto_masuk" name="foto_masuk" accept="image/*" onchange="previewImage(event, 'previewMasuk')">
+        <img id="previewMasuk" src="#" alt="Preview Foto Masuk" class="img-preview mt-2" style="display: none;">
+        {% if absensi and absensi['foto_masuk'] %}
+          <p class="mt-2">Sudah upload: <a href="{{ url_for('static', filename='uploads/' + absensi['foto_masuk']) }}" target="_blank">Lihat Foto Masuk</a></p>
+        {% endif %}
+      </div>
+
+      <div class="col-md-6 image-upload">
+        <label for="foto_pulang" class="form-label">Upload Foto Pulang</label>
+        <input type="file" class="form-control" id="foto_pulang" name="foto_pulang" accept="image/*" onchange="previewImage(event, 'previewPulang')">
+        <img id="previewPulang" src="#" alt="Preview Foto Pulang" class="img-preview mt-2" style="display: none;">
+        {% if absensi and absensi['foto_pulang'] %}
+          <p class="mt-2">Sudah upload: <a href="{{ url_for('static', filename='uploads/' + absensi['foto_pulang']) }}" target="_blank">Lihat Foto Pulang</a></p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <button type="submit" class="btn btn-primary">Simpan Absensi</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  function previewImage(event, previewId) {
+    const input = event.target;
+    const reader = new FileReader();
+    reader.onload = function(){
+      const preview = document.getElementById(previewId);
+      preview.src = reader.result;
+      preview.style.display = 'block';
+    }
+    if(input.files[0]){
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<h2>Edit User</h2>
+<form method="POST">
+    <label>Username:</label><br>
+    <input type="text" name="username" value="{{ user['username'] }}" required><br>
+
+    <label>Password:</label><br>
+    <input type="text" name="password" value="{{ user['password'] }}" required><br>
+
+    <label>Role:</label><br>
+    <select name="role" required>
+        <option value="admin" {% if user['role'] == 'admin' %}selected{% endif %}>Admin</option>
+        <option value="guru" {% if user['role'] == 'guru' %}selected{% endif %}>Guru</option>
+    </select><br>
+
+    <label>Kategori:</label><br>
+    <select name="kategori">
+        <option value="HB" {% if user['kategori'] == 'HB' %}selected{% endif %}>HB</option>
+        <option value="CB" {% if user['kategori'] == 'CB' %}selected{% endif %}>CB</option>
+        <option value="YTH" {% if user['kategori'] == 'YTH' %}selected{% endif %}>YTH</option>
+    </select><br><br>
+
+    <button type="submit">Simpan Perubahan</button>
+    <a href="{{ url_for('absensi.dashboard') }}">Batal</a>
+</form>
